@@ -6323,6 +6323,8 @@ html[dir="rtl"] .mfa-step .mfa-code{justify-content:flex-end}
 .mp-table td small{display:block;font-size:11px;color:var(--tx3)}
 .mp-table a{color:#155eef}
 .mp-paused td{opacity:.6}
+.mp-paused-note{display:flex;align-items:flex-start;gap:8px;padding:10px 14px;margin:0 0 12px;border-radius:10px;background:#fef0c7;color:#93370d;font-size:13px}
+.mp-paused-note i{font-size:16px;margin-top:1px}
 .hotel-ov{display:flex;flex-direction:column}
 .hotel-ov-kpis{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;font-size:13px;font-weight:600;margin:0 0 10px}
 .hotel-ov-sub{font-size:11px;text-transform:uppercase;letter-spacing:.03em;color:var(--tx3);margin:0 0 4px}

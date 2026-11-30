@@ -50,7 +50,7 @@ test('the page offers the templates, IT ticked by default, and creates the chose
   api.selectGroup('kitchen',true);api.toggleTemplate('wifi');
   out=elements.mainContent.innerHTML;assert.ok(out.includes(`Créer ${itCount-1-1+2} plan(s)`));
   assert.equal(await api.applyTemplates(),true);
-  const post=calls.find(c=>c[1]==='POST');
+  const post=calls.find(c=>c[1]==='POST'&&!c[0].startsWith('rpc/'));
   assert.equal(post[0],'maintenance_plans');assert.equal(post[2].length,itCount);
   assert.ok(!post[2].some(p=>p.title==='Vérifier les sauvegardes (NAS)'||p.title==='Wi-Fi : contrôleur et bornes'));
   assert.match(toasts.at(-1)[0],new RegExp(`${itCount} plan\\(s\\) de maintenance créé\\(s\\)`));

@@ -67,7 +67,7 @@ test('due plans become tickets added to the list; nothing runs for non-IT users 
   assert.deepEqual(h.calls.map(c=>c[0]).slice(0,2),['rpc/run_due_maintenance_plans','tickets?id=in.(t9)']);
   assert.deepEqual([...h.ctx.tickets.map(t=>t.id)],['t9','old']);
   assert.match(h.toasts.at(-1)[0],/1 ticket de maintenance créé/);assert.deepEqual(h.renders,['renderView']);
-  assert.equal((await h.api.runOnce(0)).length,0);assert.equal(h.calls.filter(c=>c[0].startsWith('rpc/')).length,1);
+  assert.equal((await h.api.runOnce(0)).length,0);assert.equal(h.calls.filter(c=>c[0]==='rpc/run_due_maintenance_plans').length,1);
   const requester=load({role:'demandeur'});await requester.api.runOnce(0);assert.equal(requester.calls.length,0);
   const quiet=load({fetch:()=>[]});await quiet.api.runOnce(0);assert.equal(quiet.toasts.length,0);
 });
@@ -159,4 +159,15 @@ test('maintenance tickets are assigned to the hotel technician, else the regiona
   assert.equal((sql.match(/assignee := private\.maintenance_assignee\(plan\.hotel\);/g)||[]).length,2,'both the sign-in run and the daily job assign');
   assert.ok(sql.includes('if assignee is not null and not private.assignment_actor_can_manage_hotel(actor, plan.hotel) then'));
   assert.ok(sql.includes('revoke all on function private.maintenance_assignee(text) from public, anon, authenticated;'));
+});
+
+test('before the launch, the daily job switch also stops the sign-in run, and the page says so',()=>{
+  const sql=require('node:fs').readFileSync('supabase/migrations/20261130120000_maintenance_plans_pause.sql','utf8');
+  assert.ok(sql.includes("select coalesce((select j.active from cron.job j where j.jobname = 'onomo-maintenance-plans' limit 1), false);"));
+  assert.ok(sql.includes('if not public.maintenance_autorun_active() then\n    return;')||sql.replace(/\r\n/g,'\n').includes('if not public.maintenance_autorun_active() then\n    return;'));
+  assert.ok(sql.includes('assignee := private.maintenance_assignee(plan.hotel);'),'the assignment stays');
+  const h=load();h.api._set(plans,false);h.api.render();
+  assert.ok(h.elements.mainContent.innerHTML.includes('mp-paused-note')&&h.elements.mainContent.innerHTML.includes('avant le lancement'));
+  const on=load();on.api._set(plans,true);on.api.render();
+  assert.ok(!on.elements.mainContent.innerHTML.includes('mp-paused-note'));
 });
